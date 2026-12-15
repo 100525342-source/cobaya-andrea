@@ -1,0 +1,1275 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Una cobaya para Andrea</title>
+<meta name="claude:search" content="Mini juego tierno para móvil con una cobaya dibujada a mano en una pradera pastel. Se acaricia, se le da una rosa que suelta pétalos con mensajes, cuenta curiosidades y esconde un sobre con una carta. Estilo minimalista de postal digital o mascota virtual.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Patrick+Hand&display=swap">
+<style>
+:root {
+  /* Layout: una sola pantalla. Cielo y colinas ocupan todo el ancho; el contenido es una columna de 480px.
+     La cobaya se apoya en la colina delantera y los botones quedan sobre la hierba, al alcance del pulgar. */
+  --sky-top: #eef7fb;
+  --sky-bottom: #fdf8f2;
+  --hill-back: #cde8b5;
+  --hill-front: #b8dc99;
+  --ink: #1e1e1e;
+  --paper: #fffaf0;
+  --white: #ffffff;
+  --blush: #f8b4bd;
+  --petal: #e8606a;
+  --butter: #fbe9a3;
+  --btn-rose: #ffd9e0;
+  --btn-sky: #d6ebf7;
+  --focus: #4f86c6;
+  --font-ui: "Fredoka", ui-rounded, "Nunito", system-ui, sans-serif;
+  --font-hand: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+
+  --gl: max(16px, env(safe-area-inset-left, 0px));
+  --gr: max(16px, env(safe-area-inset-right, 0px));
+  --inset: env(safe-area-inset-bottom, 0px);
+  --btns: 150px;
+  --zone-bottom: calc(var(--btns) + 50px);
+  --pigw: min(270px, 68vw);
+  color-scheme: light;
+}
+
+html, body { height: 100%; }
+body {
+  background-color: var(--sky-bottom);
+  background-image: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+button { font-family: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.app {
+  position: relative;
+  height: 100%;
+  min-height: 690px;
+  overflow-x: clip;
+}
+
+/* ---------- Escena ---------- */
+.cloud { position: absolute; z-index: 1; pointer-events: none; }
+.cloud svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cloud.c1 { left: -6px; top: 12px; width: 78px; }
+.cloud.c2 { right: -4px; top: 30px; width: 62px; }
+.cloud.c3 { left: 7%; top: 104px; width: 50px; }
+.cloud.c4 { right: -8px; top: 158px; width: 42px; }
+.balloon { position: absolute; z-index: 1; right: 15%; top: 96px; width: 32px; pointer-events: none; opacity: 0.92; animation: bob 7s ease-in-out infinite; }
+.balloon svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes bob { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -6px); } }
+
+.hills {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc((var(--btns) + 72px) / 0.6);
+  z-index: 0; pointer-events: none;
+}
+.hills svg { display: block; width: 100%; height: 100%; }
+.hills path { vector-effect: non-scaling-stroke; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.ground-fill {
+  position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--inset)); height: var(--inset);
+  background: var(--hill-front); z-index: 0;
+}
+.deco { position: absolute; z-index: 1; pointer-events: none; }
+.deco svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* ---------- Columna ---------- */
+.column {
+  position: relative; z-index: 2; height: 100%;
+  max-width: 480px; margin: 0 auto;
+  padding-left: var(--gl); padding-right: var(--gr);
+}
+
+.top { padding-top: 18px; display: flex; justify-content: center; }
+.name-block { display: flex; justify-content: center; min-height: 52px; }
+.name-box {
+  max-width: 232px; padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2.5px dashed var(--ink); border-radius: 16px;
+  font-size: 14.5px; line-height: 1.25; text-align: center; font-weight: 500;
+  cursor: pointer;
+}
+.name-form { display: flex; gap: 8px; align-items: center; }
+.name-form input {
+  width: 150px; padding: 10px 12px;
+  background: var(--white); border: 2.5px solid var(--ink); border-radius: 14px;
+  font: 500 15px var(--font-ui); color: var(--ink);
+}
+.name-form button {
+  padding: 10px 14px; background: var(--butter);
+  border: 2.5px solid var(--ink); border-radius: 14px;
+  font: 600 14px var(--font-ui); cursor: pointer;
+}
+.name-line { margin: 0; padding-top: 8px; font-size: 16px; text-align: center; }
+.name-line strong {
+  font-size: 21px; font-weight: 600; padding: 0 5px;
+  background: linear-gradient(transparent 58%, #fbe38a 58%);
+}
+
+.center {
+  position: absolute; left: var(--gl); right: var(--gr); bottom: var(--zone-bottom);
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  pointer-events: none;
+}
+
+.bubble {
+  position: relative; pointer-events: auto;
+  width: min(100%, 340px); min-height: 56px; padding: 12px 18px;
+  background: var(--white); border: 3px solid var(--ink); border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; font-size: 15.5px; line-height: 1.38; text-wrap: pretty;
+}
+.bubble.long { font-size: 14px; line-height: 1.35; }
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -11px; width: 18px; height: 18px;
+  background: var(--white); border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+  border-bottom-right-radius: 5px; transform: translateX(-50%) rotate(45deg);
+}
+.bubble.say { animation: bubblepop 0.4s ease-out; }
+@keyframes bubblepop { 0% { transform: scale(0.94); opacity: 0.4; } 60% { transform: scale(1.02); } 100% { transform: scale(1); opacity: 1; } }
+
+/* ---------- Cobaya ---------- */
+.pigzone { position: relative; width: var(--pigw); aspect-ratio: 300 / 180; pointer-events: auto; }
+.pig {
+  position: absolute; inset: 0; cursor: pointer; touch-action: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.pig svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pig svg * { stroke-linecap: round; stroke-linejoin: round; }
+.pig .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.8s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.03); } }
+.pig .hopper { transform-box: fill-box; transform-origin: 50% 100%; }
+.pig .hopper.hop { animation: hop 0.5s ease-out; }
+@keyframes hop { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-16px) scale(0.98, 1.04); } 60% { transform: translateY(0) scale(1.04, 0.95); } 100% { transform: translateY(0) scale(1, 1); } }
+.eyes-happy { display: none; }
+.pig.happy .eyes-open { display: none; }
+.pig.happy .eyes-happy { display: inline; }
+.eyes-open circle { transform-box: fill-box; transform-origin: center; animation: blink 5.5s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+
+.rose { display: none; cursor: pointer; }
+.rose.on { display: inline; }
+.rose, .rose * { outline: none; -webkit-tap-highlight-color: transparent; }
+.rose:focus, .rose:focus-visible { outline: none; }
+.rose:focus-visible .rose-art { filter: drop-shadow(0 0 3px var(--focus)); }
+.app { touch-action: manipulation; }
+.pig .hopper.pop { animation: pop2 0.7s ease-out; }
+@keyframes pop2 { 0% { transform: translateY(0) scale(1, 1); } 18% { transform: translateY(-24px) scale(0.97, 1.05); } 38% { transform: translateY(0) scale(1.05, 0.94); } 56% { transform: translateY(-14px) scale(0.98, 1.03); } 76% { transform: translateY(0) scale(1.03, 0.96); } 100% { transform: translateY(0) scale(1, 1); } }
+.pig .hopper.hug { animation: hugsq 1.6s ease-in-out; }
+@keyframes hugsq { 0%, 100% { transform: scale(1, 1); } 18% { transform: scale(1.09, 0.9); } 36% { transform: scale(0.99, 1.03); } 54% { transform: scale(1.08, 0.91); } 78% { transform: scale(1.02, 0.98); } }
+.rose.on .rose-art { transform-box: fill-box; transform-origin: 90% 95%; animation: rosein 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes rosein { 0% { transform: scale(0.2) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.heart { position: absolute; display: block; animation: heartfloat 1.5s ease-out forwards; }
+.heart svg { display: block; width: 100%; height: auto; }
+@keyframes heartfloat {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.5); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), -72px) scale(1.1); }
+}
+.petal { position: absolute; left: 11%; top: 40%; width: 17px; display: block; animation: petalfall 2.6s ease-in forwards; }
+.petal svg { display: block; width: 100%; height: auto; }
+@keyframes petalfall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  10% { opacity: 1; }
+  50% { transform: translate(var(--sway, 10px), 60px) rotate(120deg); }
+  100% { opacity: 0; transform: translate(calc(var(--sway, 10px) * -0.3), 135px) rotate(260deg); }
+}
+
+/* ---------- Objetos del ánimo extra ---------- */
+.obj {
+  position: absolute; z-index: 2; width: var(--s, 56px);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  rotate: var(--r, 0deg); -webkit-tap-highlight-color: transparent;
+}
+.obj:not([hidden]) { animation: pop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: var(--d, 0s); }
+@keyframes pop { 0% { transform: scale(0.2) translateY(14px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+.obj .art { display: block; width: 100%; height: auto; overflow: visible; }
+.obj .art * { stroke-linecap: round; stroke-linejoin: round; }
+.obj .cap {
+  padding: 1px 7px; background: rgba(255, 250, 240, 0.92);
+  border: 2px solid var(--ink); border-radius: 9px;
+  font-size: 10.5px; font-weight: 500; line-height: 1.3; white-space: nowrap;
+}
+.obj.react .art { animation: wig 0.6s ease-in-out; }
+.obj.react .vinyl { transform-box: fill-box; transform-origin: center; animation: spin 1.2s linear; }
+@keyframes wig { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.08); } 60% { transform: rotate(12deg) scale(1.08); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+#obj-envelope .art { animation: nudge 2.6s ease-in-out 1s infinite; }
+@keyframes nudge { 0%, 80%, 100% { transform: rotate(0); } 86% { transform: rotate(-6deg); } 92% { transform: rotate(5deg); } }
+
+.o-manolito .lid { transform-origin: 32px 22px; transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.o-manolito.open .lid { transform: scaleY(-0.42); }
+.o-manolito .inside { opacity: 0; transition: opacity 0.2s 0.12s; }
+.o-manolito.open .inside { opacity: 1; }
+.o-disc { --s: 60px; --r: -8deg; left: -42px; top: 8%; }
+.o-juice { --s: 50px; --r: 6deg; left: -34px; top: 60%; }
+.o-book { --s: 52px; --r: 9deg; right: -54px; top: 0%; }
+.o-manolito { --s: 52px; --r: -4deg; right: -54px; top: 50%; }
+.o-envelope { --s: 50px; --r: -6deg; left: calc(50% - 20px); bottom: -56px; }
+
+/* ---------- Botones ---------- */
+.actions {
+  position: absolute; left: var(--gl); right: var(--gr); bottom: 0; height: var(--btns);
+  padding-block: 12px 16px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: end;
+}
+.btn {
+  min-height: 56px; padding: 8px 12px;
+  border: 3px solid var(--ink); border-radius: 18px;
+  font-size: 15px; font-weight: 500; line-height: 1.15; text-align: center;
+  cursor: pointer; box-shadow: 0 3px 0 var(--ink);
+  transition: transform 0.08s, box-shadow 0.08s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.btn-rose { background: var(--btn-rose); }
+.btn-fact { background: var(--btn-sky); }
+.mood-row { grid-column: 1 / -1; display: flex; gap: 10px; }
+.btn-mood { flex: 1; min-width: 0; background: var(--butter); font-weight: 600; }
+.btn-sound { flex: none; width: 56px; padding: 0; display: grid; place-items: center; background: var(--btn-sky); }
+.btn-sound .slash { display: none; }
+.btn-sound.off .waves { display: none; }
+.btn-sound.off .slash { display: inline; }
+.btn-mood[aria-pressed="true"] { background: #ffe0c2; }
+
+/* ---------- Carta ---------- */
+.letter-layer {
+  position: fixed; inset: 0; z-index: 20;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(30, 30, 30, 0.38);
+  display: flex; align-items: center; justify-content: center;
+}
+.letter {
+  position: relative; width: min(100%, 440px); max-height: min(100%, 680px);
+  display: flex; flex-direction: column;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 20px;
+  animation: letterin 0.45s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+@keyframes letterin { 0% { transform: translateY(40px) scale(0.92); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.letter-body { min-height: 0; overflow-y: auto; padding: 22px 22px 8px; font-family: var(--font-hand); font-size: 20px; line-height: 1.38; }
+.letter-body p { margin: 0 0 0.85em; }
+.letter-body .l-greet { font-size: 26px; margin-bottom: 0.6em; }
+.letter-body .l-sign { text-align: right; font-size: 28px; margin: 0.4em 0 0.3em; }
+.letter-body strong { font-weight: 400; background: linear-gradient(transparent 60%, #fbe38a 60%); padding: 0 3px; }
+.letter-foot { padding: 12px 22px 18px; display: flex; justify-content: center; }
+.letter-foot .btn { min-height: 48px; padding-inline: 22px; background: var(--btn-rose); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+</style>
+
+<main class="app" id="app">
+  <!-- Cielo y pradera -->
+  <div class="cloud c1" aria-hidden="true">
+    <svg viewBox="0 0 84 44"><path d="M12 38 C1 38 0 22 12 21 C12 8 31 4 38 15 C44 5 66 7 68 22 C81 21 86 38 70 38 Z" fill="#fff" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="cloud c2" aria-hidden="true">
+    <svg viewBox="0 0 84 44"><path d="M12 38 C1 38 0 22 12 21 C12 8 31 4 38 15 C44 5 66 7 68 22 C81 21 86 38 70 38 Z" fill="#fff" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="cloud c3" aria-hidden="true">
+    <svg viewBox="0 0 84 44"><path d="M12 38 C1 38 0 22 12 21 C12 8 31 4 38 15 C44 5 66 7 68 22 C81 21 86 38 70 38 Z" fill="#fff" stroke="#1e1e1e" stroke-width="3.4" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="cloud c4" aria-hidden="true">
+    <svg viewBox="0 0 84 44"><path d="M12 38 C1 38 0 22 12 21 C12 8 31 4 38 15 C44 5 66 7 68 22 C81 21 86 38 70 38 Z" fill="#fff" stroke="#1e1e1e" stroke-width="3.6" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="balloon" aria-hidden="true">
+    <svg viewBox="0 0 40 60">
+      <path d="M20 2 C8 2 3 12 3 20 C3 30 12 36 16 40 L24 40 C28 36 37 30 37 20 C37 12 32 2 20 2 Z" fill="#f7b9cd" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20 2 C14 10 13 30 16 40 L24 40 C27 30 26 10 20 2 Z" fill="#fbe38a" stroke="#1e1e1e" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M16 40 L17.5 49 M24 40 L22.5 49" fill="none" stroke="#1e1e1e" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="14.5" y="49" width="11" height="8" rx="2" fill="#d9a066" stroke="#1e1e1e" stroke-width="2.8" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div class="hills" aria-hidden="true">
+    <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+      <path d="M0 30 C60 8 130 10 190 24 C250 38 320 14 400 22 L400 100 L0 100 Z" fill="#cde8b5"/>
+      <path d="M0 52 C60 44 120 40 200 40 C280 40 340 46 400 38 L400 100 L0 100 Z" fill="#b8dc99"/>
+    </svg>
+  </div>
+  <div class="ground-fill" aria-hidden="true"></div>
+
+  <!-- Briznas y florecitas -->
+  <div class="deco" style="left:4%; bottom:164px; width:20px" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 15 L1 4 M10 15 L10 1 M17 15 L19 4" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="deco" style="right:20%; bottom:168px; width:18px" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 15 L1 4 M10 15 L10 1 M17 15 L19 4" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="deco" style="left:37%; bottom:156px; width:16px" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 15 L1 4 M10 15 L10 1 M17 15 L19 4" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="deco" style="left:10%; bottom:172px; width:22px" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff" stroke="#1e1e1e" stroke-width="1.8"><circle cx="12" cy="5" r="4.2"/><circle cx="19" cy="10.5" r="4.2"/><circle cx="16.5" cy="19" r="4.2"/><circle cx="7.5" cy="19" r="4.2"/><circle cx="5" cy="10.5" r="4.2"/></g><circle cx="12" cy="13" r="3.6" fill="#fbe38a" stroke="#1e1e1e" stroke-width="1.8"/></svg></div>
+  <div class="deco" style="right:8%; bottom:176px; width:20px" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff" stroke="#1e1e1e" stroke-width="1.8"><circle cx="12" cy="5" r="4.2"/><circle cx="19" cy="10.5" r="4.2"/><circle cx="16.5" cy="19" r="4.2"/><circle cx="7.5" cy="19" r="4.2"/><circle cx="5" cy="10.5" r="4.2"/></g><circle cx="12" cy="13" r="3.6" fill="#fbe38a" stroke="#1e1e1e" stroke-width="1.8"/></svg></div>
+  <div class="deco" style="left:25%; bottom:160px; width:16px" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff" stroke="#1e1e1e" stroke-width="2"><circle cx="12" cy="5" r="4.2"/><circle cx="19" cy="10.5" r="4.2"/><circle cx="16.5" cy="19" r="4.2"/><circle cx="7.5" cy="19" r="4.2"/><circle cx="5" cy="10.5" r="4.2"/></g><circle cx="12" cy="13" r="3.6" fill="#fff3b0" stroke="#1e1e1e" stroke-width="2"/></svg></div>
+
+  <!-- Detalles en la colina de atrás -->
+  <div class="deco" style="left:2.5%; bottom:262px; width:18px" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 15 L1 4 M10 15 L10 1 M17 15 L19 4" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="deco" style="right:5%; bottom:254px; width:16px" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 15 L1 4 M10 15 L10 1 M17 15 L19 4" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="deco" style="left:20%; bottom:290px; width:15px" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 15 L1 4 M10 15 L10 1 M17 15 L19 4" fill="none" stroke="#1e1e1e" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="deco" style="left:9%; bottom:278px; width:14px" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#fff" stroke="#1e1e1e" stroke-width="2"><circle cx="12" cy="5" r="4.2"/><circle cx="19" cy="10.5" r="4.2"/><circle cx="16.5" cy="19" r="4.2"/><circle cx="7.5" cy="19" r="4.2"/><circle cx="5" cy="10.5" r="4.2"/></g><circle cx="12" cy="13" r="3.6" fill="#fbe38a" stroke="#1e1e1e" stroke-width="2"/></svg></div>
+  <div class="deco" style="right:13%; bottom:268px; width:14px" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="#f9c6d4" stroke="#1e1e1e" stroke-width="2"><circle cx="12" cy="5" r="4.2"/><circle cx="19" cy="10.5" r="4.2"/><circle cx="16.5" cy="19" r="4.2"/><circle cx="7.5" cy="19" r="4.2"/><circle cx="5" cy="10.5" r="4.2"/></g><circle cx="12" cy="13" r="3.6" fill="#fff3b0" stroke="#1e1e1e" stroke-width="2"/></svg></div>
+
+  <div class="column">
+    <header class="top">
+      <div class="name-block" id="nameBlock"></div>
+    </header>
+
+    <section class="center" aria-label="La cobaya">
+      <div class="bubble" id="bubble" role="status" aria-live="polite"><p id="bubbleText" style="margin:0"></p></div>
+
+      <div class="pigzone" id="pigzone">
+        <div class="pig" id="pig" role="button" tabindex="0" aria-label="Acariciar a la cobaya">
+          <svg viewBox="0 0 300 180" aria-hidden="true">
+            <defs>
+              <clipPath id="bodyClip"><path d="M14 92 C4 70 20 40 56 32 C90 22 140 22 178 34 C208 44 218 70 214 98 C210 124 190 134 160 134 L70 134 C36 134 20 116 14 92 Z"/></clipPath>
+            </defs>
+            <g transform="translate(60 22)">
+              <g class="hopper" id="hopper">
+                <g class="breath">
+                  <!-- patitas -->
+                  <g fill="#fff" stroke="#1e1e1e" stroke-width="4.5">
+                    <ellipse cx="60" cy="134" rx="13" ry="8"/>
+                    <ellipse cx="110" cy="136" rx="13" ry="8"/>
+                    <ellipse cx="176" cy="134" rx="13" ry="8"/>
+                  </g>
+                  <!-- cuerpo -->
+                  <path d="M14 92 C4 70 20 40 56 32 C90 22 140 22 178 34 C208 44 218 70 214 98 C210 124 190 134 160 134 L70 134 C36 134 20 116 14 92 Z" fill="#fff"/>
+                  <g clip-path="url(#bodyClip)"><ellipse cx="170" cy="56" rx="42" ry="28" fill="#f6d7b0" transform="rotate(-8 170 56)"/></g>
+                  <path d="M14 92 C4 70 20 40 56 32 C90 22 140 22 178 34 C208 44 218 70 214 98 C210 124 190 134 160 134 L70 134 C36 134 20 116 14 92 Z" fill="none" stroke="#1e1e1e" stroke-width="4.5"/>
+                  <!-- remolino de pelo -->
+                  <path d="M46 37 C44 26 54 22 58 29" fill="none" stroke="#1e1e1e" stroke-width="3.5"/>
+                  <!-- oreja -->
+                  <path d="M82 38 C78 18 98 8 112 22 C120 32 112 44 98 42 C92 41 86 40 82 38 Z" fill="#fff" stroke="#1e1e1e" stroke-width="4"/>
+                  <path d="M98 22 C106 22 106 32 98 32" fill="none" stroke="#1e1e1e" stroke-width="3.5"/>
+                  <!-- cara -->
+                  <ellipse cx="66" cy="89" rx="9" ry="6" fill="#f8b4bd" opacity="0.85"/>
+                  <g class="eyes-open" fill="#1e1e1e"><circle cx="34" cy="77" r="4.8"/><circle cx="62" cy="71" r="4.8"/></g>
+                  <g class="eyes-happy" fill="none" stroke="#1e1e1e" stroke-width="4"><path d="M28 80 Q34 71 40 80"/><path d="M56 74 Q62 65 68 74"/></g>
+                  <path d="M26 92 Q34 100 44 92" fill="none" stroke="#1e1e1e" stroke-width="3.8"/>
+                </g>
+              </g>
+            </g>
+            <!-- rosa -->
+            <g class="rose" id="rose" role="button" tabindex="0" aria-label="Tocar la rosa para que caiga un pétalo" transform="translate(-8 2)">
+              <g class="rose-art">
+                <circle cx="52" cy="80" r="30" fill="transparent"/>
+                <path d="M112 152 C98 132 76 108 54 92" stroke="#1e1e1e" stroke-width="9" fill="none" stroke-linecap="round"/>
+                <path d="M112 152 C98 132 76 108 54 92" stroke="#6fae4f" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M88 126 C96 112 108 112 114 118 C108 128 96 130 88 126 Z" fill="#8cc56a" stroke="#1e1e1e" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M52 62 C40 62 32 72 34 84 C36 96 48 100 58 96 C70 92 74 78 68 68 C64 62 58 60 52 62 Z" fill="#e8606a" stroke="#1e1e1e" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M48 72 C54 66 64 70 62 78 C60 86 50 86 48 80" fill="none" stroke="#b83a4b" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="fx" id="fx" aria-hidden="true"></div>
+
+        <!-- Objetos del ánimo extra -->
+        <button class="obj o-disc" data-obj="disc" type="button" hidden aria-label="Disco de Pablo Alborán">
+          <svg class="art" viewBox="0 0 64 64">
+            <g class="vinyl">
+              <circle cx="40" cy="32" r="21" fill="#e04b4b" stroke="#1e1e1e" stroke-width="3.5"/>
+              <circle cx="40" cy="32" r="14" fill="none" stroke="#b83a3a" stroke-width="2"/>
+              <circle cx="40" cy="32" r="6.5" fill="#f4a0a0" stroke="#1e1e1e" stroke-width="2.5"/>
+              <circle cx="40" cy="32" r="1.6" fill="#1e1e1e"/>
+            </g>
+            <rect x="3" y="11" width="43" height="43" rx="3" fill="#eceef2" stroke="#1e1e1e" stroke-width="3.5"/>
+            <path d="M9 22 V36 M16 22 L9 29 M11 27 L17 36 M20 36 V22 L24 30 L28 22 V36 M32 29 a5 7 0 1 0 0.1 0" fill="none" stroke="#1e1e1e" stroke-width="2.6"/>
+            <path d="M9 44 H39" fill="none" stroke="#1e1e1e" stroke-width="2.2"/>
+          </svg>
+          <span class="cap">Pablo Alborán</span>
+        </button>
+
+        <button class="obj o-juice" data-obj="juice" type="button" hidden aria-label="Zumo de piña">
+          <svg class="art" viewBox="0 0 64 64">
+            <path d="M38 18 L44 5 L55 5" fill="none" stroke="#1e1e1e" stroke-width="3.5"/>
+            <rect x="14" y="16" width="34" height="44" rx="6" fill="#fbe38a" stroke="#1e1e1e" stroke-width="3.5"/>
+            <path d="M14 26 H48" stroke="#1e1e1e" stroke-width="3" fill="none"/>
+            <ellipse cx="31" cy="45" rx="8" ry="10" fill="#f6b83d" stroke="#1e1e1e" stroke-width="3"/>
+            <path d="M31 35 L26 28 M31 35 L31 26 M31 35 L36 28" fill="none" stroke="#5f9e45" stroke-width="3"/>
+          </svg>
+          <span class="cap">Zumo de piña</span>
+        </button>
+
+        <button class="obj o-book" data-obj="book" type="button" hidden aria-label="Libro rosa Dorayaki">
+          <svg class="art" viewBox="0 0 64 64">
+            <rect x="10" y="4" width="44" height="56" rx="4" fill="#fbd5e2" stroke="#1e1e1e" stroke-width="3.5"/>
+            <path d="M17 12 H47 M22 18 H42" fill="none" stroke="#1e1e1e" stroke-width="3"/>
+            <rect x="15" y="25" width="34" height="29" rx="2" fill="#bfe3f2" stroke="#1e1e1e" stroke-width="2.8"/>
+            <path d="M15 46 C24 40 32 42 49 36" fill="none" stroke="#1e1e1e" stroke-width="2.6"/>
+            <g fill="#f7a9c4" stroke="#1e1e1e" stroke-width="2">
+              <circle cx="23" cy="33" r="4.2"/><circle cx="30" cy="30" r="3.6"/>
+              <circle cx="42" cy="32" r="4.4"/><circle cx="36" cy="38" r="3.8"/>
+              <circle cx="26" cy="42" r="3.6"/>
+            </g>
+          </svg>
+          <span class="cap">Dorayaki</span>
+        </button>
+
+        <button class="obj o-manolito" data-obj="manolito" type="button" hidden aria-expanded="false" aria-label="Caja de Manolito, cruasán madrileño">
+          <svg class="art" viewBox="0 0 64 64">
+            <defs>
+              <g id="cro">
+                <path d="M1 8 C2 3 7 1 11 1 C15 1 20 3 21 8 C18 7 15 6 11 6 C7 6 4 7 1 8 Z" fill="#f5b445" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M7 2.2 L6 6.4 M11 1.4 V5.8 M15 2.2 L16 6.4" fill="none" stroke="#1e1e1e" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+            </defs>
+            <rect x="6" y="22" width="52" height="34" rx="4" fill="#17483a" stroke="#1e1e1e" stroke-width="3.5"/>
+            <rect x="10" y="26" width="44" height="26" rx="2" fill="#0f2f26"/>
+            <g class="inside">
+              <use href="#cro" transform="translate(11 27.5) rotate(-3) scale(0.95)"/>
+              <use href="#cro" transform="translate(33 28) rotate(2) scale(0.95)"/>
+              <path transform="translate(33 28) rotate(2) scale(0.95)" d="M11 1 C15 1 20 3 21 8 C18 7 15 6 11 6 Z" fill="#4a2c24" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+              <use href="#cro" transform="translate(11 41) rotate(2) scale(0.95)"/>
+              <path transform="translate(11 41) rotate(2) scale(0.95)" d="M5 2.5 L6 7 M9 1.5 L10 5.8 M13 1.5 L14 5.8 M17 2.5 L18 7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+              <path transform="translate(11 41) rotate(2) scale(0.95)" d="M7 2 L8 6.5 M11 1.4 L12 5.8 M15 2 L16 6.5" fill="none" stroke="#4a2c24" stroke-width="1.4" stroke-linecap="round"/>
+              <use href="#cro" transform="translate(32 41.5) rotate(-2) scale(0.95)"/>
+              <path transform="translate(32 41.5) rotate(-2) scale(0.95)" d="M1 8 C2 3 7 1 11 1 C13 1 14 1.3 15 1.6 C13 4 12 6 11 6 C7 6 4 7 1 8 Z" fill="#b98568" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+            <g class="lid">
+              <rect x="6" y="22" width="52" height="34" rx="4" fill="#1d5a47" stroke="#1e1e1e" stroke-width="3.5"/>
+              <rect x="22" y="36" width="20" height="7" rx="3.5" fill="#fffaf0" stroke="#1e1e1e" stroke-width="2.2"/>
+            </g>
+          </svg>
+          <span class="cap">Manolitos</span>
+        </button>
+
+        <button class="obj o-envelope" id="obj-envelope" data-obj="envelope" type="button" hidden aria-label="Abrir el sobre">
+          <svg class="art" viewBox="0 0 64 64">
+            <rect x="6" y="14" width="52" height="38" rx="4" fill="#fffaf0" stroke="#1e1e1e" stroke-width="3.5"/>
+            <path d="M7 17 L32 36 L57 17" fill="none" stroke="#1e1e1e" stroke-width="3.5"/>
+            <path d="M32 46 C26 42 24 38 24 36 C24 33 26 32 28 32 C30 32 31 33 32 34 C33 33 34 32 36 32 C38 32 40 33 40 36 C40 38 38 42 32 46 Z" fill="#f48fa1" stroke="#1e1e1e" stroke-width="2.5"/>
+          </svg>
+          <span class="cap">Para ti</span>
+        </button>
+      </div>
+    </section>
+
+    <nav class="actions" aria-label="Acciones">
+      <button class="btn btn-rose" id="btnRose" type="button" aria-pressed="false">Darle una rosa</button>
+      <button class="btn btn-fact" id="btnFact" type="button">Curiosidades curiosas</button>
+      <div class="mood-row">
+        <button class="btn btn-mood" id="btnMood" type="button" aria-pressed="false">Hoy necesito un ánimo extra</button>
+        <button class="btn btn-sound" id="btnSound" type="button" aria-pressed="true" aria-label="Sonido activado">
+          <svg viewBox="0 0 26 24" width="28" height="26" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff" stroke="#1e1e1e" stroke-width="2.2" stroke-linejoin="round"/>
+            <path class="waves" d="M15.5 9c1.7 1.8 1.7 4.2 0 6M19 6.5c3.2 3.3 3.2 7.7 0 11" fill="none" stroke="#1e1e1e" stroke-width="2.2" stroke-linecap="round"/>
+            <path class="slash" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="#1e1e1e" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Carta -->
+  <div class="letter-layer" id="letterLayer" hidden>
+    <div class="letter" role="dialog" aria-modal="true" aria-label="Carta para Andrea">
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-foot"><button class="btn" id="letterClose" type="button">Cerrar la carta</button></div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================
+     CONTENIDO EDITABLE — cambia aquí los textos
+     ===================================================== */
+  const CONFIG = { sender: 'Zara', storageKey: 'cobaya-andrea-nombre' };
+
+  // Al entrar se elige una al azar
+  const WELCOMES = [
+    'Bienvenida Andrea, espero que estés muy bien hoy.',
+    '¡Hola, Andrea! Qué alegría tenerte por aquí hoy.',
+    'Bienvenida a tu rinconcito, Andrea. Respira y tómate un respiro.',
+    '¡Qué bien verte por aquí, Andrea! Hoy también puedes con todo.',
+    'Bienvenida, Andrea. Aquí siempre tienes un pedacito de calma esperando.'
+  ];
+
+  const PET_MESSAGES = [
+    'No olvides nunca lo increíble que eres.',
+    'Eres mucho más fuerte de lo que crees. Cada paso que das, por pequeño que parezca, cuenta.',
+    'Confío en ti siempre. Tienes una capacidad enorme para lograr lo que te propongas.',
+    'Respira hondo: no tienes que poder con todo de golpe, solo ir a tu ritmo. Lo estás haciendo genial.',
+    '¿Te había dicho alguna vez que cantas genial?',
+    'Tu forma de ser y todo lo que haces valen muchísimo. Eres tan increíble como única :)',
+    'Hasta las cosas difíciles se vuelven más pequeñas cuando miras atrás y ves todo lo que ya has superado.',
+    'Tienes luz propia, Andrea. No la apagues por cansancio ni por miedo.',
+    'Si hoy el día pesa un poco, puedes llamarme para contármelo. Intentaré hacerte sonreír ;)',
+    'Eres la persona más increíble que conozco',
+    'Oye, te pareces un poco a picky.',
+    'Si lees esto, mándame un emoji de pingüino jsjs.',
+    'No me imagino mi vida sin ti. Ni siquiera me imagino un día sin pensar en ti.',
+    'Grasia por rascarme me picaba el culo jsjs.',
+    'Creo que me acabo de tirar un pedo jeje.',
+    'Me gustan los nísperos y los polos de pitufo.',
+    'Tengo hambre, ¿tú no?',
+    'ABDUZCAN',
+    'Si hoy te sientes pequeñita, recuerda que hasta las cosas más pequeñas pueden cambiar un día entero.',
+    'En satuuuuuurno, viven los hijos que nunca tuvimoooos',
+    'Me encanta cómo eres, tal y como eres, sin filtros ni prisas.',
+    '¿Un descansito de 30 segundos? Respira, que vas fenomenal.',
+    'Hoy tienes permiso extra para sonreír sin motivo.',
+    'Oro parece, plata no es, si no lo adivinas que fruta es?',
+    'Si hoy te pesa algo por dentro, recuerda que no tienes que cargarlo todo tú sola.',
+    'Me encanta la calma que transmites cuando estás a gusto.',
+    'Eres capaz de cosas enormes, incluso cuando vas sin hacer ruido.',
+    'Un poquito de agua, un respiro profundo y seguimos, ¿vale?',
+    'Tu sonrisa tiene un efecto casi mágico, aunque tú a veces no te des cuenta.',
+    'Qué suerte coincidir contigo en este mundo, Andrea.',
+    'Si lees esto me debes un masaje jsjsjsjsj.',
+    'Me pasaría todo el día hablando contigo y apreciando tu sonrisa.',
+    'Tú eres guapa con y sin maquillar, y yo so feo con y sin maquillar jajajja.',
+    'Tienes un cuerpazo. Bombón.',
+    'Para que entiendas lo que siento por ti, eres como la playa ;)',
+    'Amadooooooooooooooooor',
+    'Minguiiiiiiiiiiiiiiiiiiito',
+    'Quiero echarme fotos contigo o echarte fotos a ti para luego verlas jsjs.',
+    '（っ＾▿＾）',
+    "(ง︡'-'︠)ง",
+    '( ≖.≖)',
+    'El baile de la salchicha uuuuu',
+    'Bacon frito, bacon bacon frito. Cojo el bacon y lo frío un poquito. Bacon fritooo.',
+    'Quiero hacer contigo lo que la primavera hace con los cerezos.',
+    'Defender la alegría como una trinchera, defenderla del caos y de las pesadillas.',
+    'Y no me digas que es tarde, que siempre es hora de empezar.',
+    'Un poco de luz, un poco de aire, y el corazón que vuelve a latir.',
+    'Lo que pasa es que te quiero.',
+    'Te pareces un poco a Dino jeje.',
+    'Boooli, de carne y de pollo. Rellena de patatas fritas. Que le voy a hacer, si a mi lo que me gusta es comeeer. ¡Que viva la comida!',
+    'Regaaaalame tu risaaa. Enséñame a soñaaaaaar.',
+    'Eres el sirope de mis tortitas :)',
+    'Bola bonita, soy Zara y te envío a esta cobayita para sacarte una sonrisita.'
+  ];
+
+  const PETAL_MESSAGES = [
+    'Este pétalo es por tu valentía cuando decides intentarlo aunque dé un poco de vértigo.',
+    'Este pétalo es para recordarte que tu sensibilidad y tu corazón son una gran virtud.',
+    'Este pétalo es por cada vez que te levantas y sigues adelante con esa fuerza y determinación tuyas.',
+    'Este pétalo es para que recuerdes que mereces cosas bonitas, calma y alegrías.',
+    'Este pétalo es para recordarte lo preciosa que eres :)',
+    'Este pétalo es para decirte que no estás sola: voy animándote desde aquí y siempre estaré cuando lo necesites.',
+    'Este pétalo es por tu paciencia y por cómo cuidas lo que te importa (incluido a mi).',
+    'Este pétalo es un recordatorio de que eres capaz de convertir ideas en realidad.',
+    'Este pétalo es por tu forma de hacer que todo parezca un poco más luminoso.',
+    'Este pétalo es para recordarte que lo que estás construyendo tiene muchísimo valor.'
+  ];
+
+  const FACTS = [
+    '¿Sabías que las cobayas hacen un ruidito alegre llamado ‘popcorning’ cuando están contentas y pegan pequeños saltos en el aire?',
+    '¿Sabías que en verano la Torre Eiffel puede medir unos centímetros más de lo habitual debido a la dilatación térmica por el calor?',
+    '¿Sabías que aunque la serie transcurre en Outer Banks, gran parte del rodaje se hace en Charleston, Carolina del Sur?',
+    '¿Sabías que las cobayas reconocen la voz y los pasos de las personas en las que confían?',
+    '¿Sabías que ‘Da Vinci’ no era realmente un apellido, sino que indicaba que venía de Vinci, el pueblo toscano donde nació?',
+    '¿Sabías que los pulpos tienen tres corazones y la sangre de color azul?',
+    '¿Sabías que muchos de los dibujos del libro de aventuras de Ellie y Carl fueron hechos por la hija del director Pete Docter?',
+    '¿Sabías que las nutrias marinas duermen cogidas de la mano flotando en el agua para no separarse?',
+    '¿Sabías que las abejas pueden reconocer rostros humanos de forma parecida a como lo hacemos nosotros?',
+    '¿Sabías que a Leonardo Da Vinci le encantaban tanto los animales que cuentan que compraba pájaros enjaulados solo para liberarlos?',
+    '¿Sabías que los pingüinos emperador se turnan en el centro de grupos apretados para mantenerse calientes frente al frío extremo de la Antártida?',
+    '¿Sabías que Billie Eilish y su hermano Phineas grabaron su álbum debut ‘When We All Fall Asleep, Where Do We Go?’ en su propia casa en Los Ángeles?',
+    '¿Sabías que los creadores de ‘El pequeño reino de Ben y Holly’ son exactamente los mismos que crearon ‘Peppa Pig’?',
+    '¿Sabías que Pablo Alborán compuso su primera canción cuando tenía solo 12 años y se llamaba ‘Amor de barrio’?',
+    '¿Sabías que el Pont Neuf (‘Puente Nuevo’) es en realidad el puente más antiguo que sigue en pie en París?',
+    '¿Sabías que para Outerbanks, varios actores hicieron pruebas para papeles distintos a los que acabaron interpretando, como Chase Stokes (que probó para Topper antes de ser John B.) y Drew Starkey (que probó para John B. y acabó siendo Rafe)?',
+    '¿Sabías que las cobayas tienen un vocabulario sorprendentemente variado de silbidos, arrullos y gruñidos para expresar cómo se sienten?',
+    '¿Sabías que los dorayakis son un dulce tradicional japonés formado por dos tortitas esponjosas rellenas de pasta dulce de judía roja (anko)?',
+    '¿Sabías que lavarse las manos con agua y jabón durante unos 20 segundos arrastra la suciedad y los microorganismos sin necesitar productos agresivos?',
+    '¿Sabías que en la tradición budista el concepto de ‘metta’ se refiere a cultivar una actitud de amabilidad y buenos deseos, empezando por uno mismo?',
+    '¿Sabías que en psicología se habla de la ‘adaptación hedónica’, la tendencia a acostumbrarnos tanto a lo bueno que conviene pararse a agradecerlo?',
+    '¿Sabías que en Japón existe el ‘shinrin-yoku’ (‘baño de bosque’), una práctica de pasear entre árboles con calma para desconectar?',
+    '¿Sabías que en la tradición del té en Asia oriental el propio acto de preparar y servir la bebida se considera una forma de atención plena?',
+    '¿Sabías que Jake es un gran cocinero dentro de la serie y le encanta preparar sándwiches elaboradísimos?',
+    '¿Sabías que el ‘haiku’ es una forma poética japonesa breve que tradicionalmente captura un instante de la naturaleza con pocas palabras?',
+    '¿Sabías que la palabra ‘poesía’ viene del griego ‘poiesis’, que significa ‘crear’ o ‘hacer’?',
+    '¿Sabías que muchos poemas juegan con el ritmo y las pausas, como los encabalgamientos, para hacer que leas más despacio?'
+  ];
+
+  // Mensajes al tocar la pradera o el cielo (popcorning)
+  const POP_MESSAGES = [
+    '¡Boinnng! Un saltito de alegría para ti.',
+    '¡Mira qué brinco! Cuando estoy contenta no puedo quedarme quieta.',
+    '¡Salto de cobaya feliz! Hoy es un buen día para soltar tensiones.',
+    '¡Arriba ese ánimo! Pequeños saltos, grandes ganas.',
+    '¡Pop! Un poquito de energía juguetona directa a tu pantalla.',
+    '¡Salta conmigoo! Estoy feliz :)',
+    'No mames wey me apetecen frijoles. Upsss jajaja',
+    '¡Yupiii! ¡Que divertido!',
+    'Salto de cobayita feli :)'
+  ];
+
+  // Mensajes al mantener pulsada la cobaya (achuchón largo / pausa tranquila)
+  const HUG_MESSAGES = [
+    'Shhh… quédate aquí un segundito. Te mando un achuchón largo y calentito.',
+    'Inhala despacito… y suelta el aire. No tienes prisa.',
+    'Abracito apretado de cobaya. Todo va a ir bien, a tu paso.',
+    'Un ratito de calma para recargar. Aquí me quedo contigo.',
+    'Qué gusto da quedarnos quietos un momento. Eres muy valiosa, Andrea.',
+    'Uy, no me apretes mucho que se me sale un pedo jsjs.'
+  ];
+
+  const OBJECT_LINES = {
+    disc: '♪ Pablo Alborán sonando de fondo… ¿bailamos un poquito? ♪',
+    manolito: '¡Un Manolito! Huele a merienda en Madrid :)',
+    manolitoCerrado: 'Cerramos la cajita, que se enfrían :)',
+    juice: 'Glup, glup… ¡qué fresquito! Zumo de piña para recargar pilas.',
+    book: 'Un libro rosa para perderse un ratito entre páginas y dorayakis.'
+  };
+
+  // En la carta, {nombre} se sustituye por el nombre que Andrea le ponga a la cobaya.
+  const LETTER = {
+    greeting: 'Hola Andrea:',
+    paragraphs: [
+      'Le he dejado esta carta a tu pequeño amigo {nombre} para que te la entregue si necesitas un poco de ánimo y de pausa durante esos días que se hacen un poco cuesta arriba.',
+      'Sinceramente, no encuentro palabras para expresar todo lo que siento por ti. Últimamente me cuesta mucho escribirte una carta, porque siento que todo lo que diga se quedará corto comparado con lo que siento desde lo más dentro de mí.',
+      'Son tantas cosas, tan bonitas, que si tuviera que explicarlas una a una probablemente me harían falta un par de vidas más a tu lado.',
+      'Eres increíble Andrea, cada día aprendo algo nuevo contigo y me pase lo que me pase, se me olvida cuando estoy contigo. No necesito nada más porque sé que nada me va a hacer más feliz que tú.',
+      'No sólo eres buena conmigo, sino también con aquellos que te rodean. Todos los que realmente te conocen, saben que tienes un buen corazón y que no necesitas aparentar nada para ser tú misma.',
+      'Completas partes de mí que ni siquiera entiendo ni conozco, me haces reflexionar, mejorar y aprender. Has visto mis partes más oscuras y mis defectos sin adornos, mis pensamientos más sinceros y hasta mis actos más estúpidos y aún así, me sigues eligiendo cada día.',
+      'Cada día me enamoro más de ti y eso me hace levantarme y querer lograr siempre una versión mejor de mí mismo, porque te mereces eso y mucho más.',
+      'No sé si estarás cansada, triste, nostálgica, preocupada o enfadada. Pero quiero que sepas que siempre voy a estar aquí, que mis brazos son tuyos, para achucharte con alegría y consolarte en la dificultad.',
+      'Te quiero Andrea, no dejes de brillar nunca, porque eres la estrella que ilumina mi galaxia, mi esfuerzo y mi vida.'
+    ],
+    signature: 'Zara.'
+  };
+
+  /* =====================================================
+     LÓGICA
+     ===================================================== */
+  const $ = (s) => document.querySelector(s);
+  const bubble = $('#bubble'), bubbleText = $('#bubbleText');
+  const pig = $('#pig'), hopper = $('#hopper'), fx = $('#fx');
+  const rose = $('#rose');
+  const btnRose = $('#btnRose'), btnFact = $('#btnFact'), btnMood = $('#btnMood');
+  const nameBlock = $('#nameBlock');
+  const letterLayer = $('#letterLayer'), letterBody = $('#letterBody'), letterClose = $('#letterClose');
+  const envelopeEl = $('#obj-envelope');
+  const moodObjs = [...document.querySelectorAll('.obj[data-obj]')].filter((o) => o.dataset.obj !== 'envelope');
+
+  function makeBag(list) {
+    let queue = [], last = -1;
+    return () => {
+      if (!queue.length) {
+        queue = list.map((_, i) => i);
+        for (let i = queue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [queue[i], queue[j]] = [queue[j], queue[i]];
+        }
+        if (queue.length > 1 && queue[queue.length - 1] === last) {
+          [queue[0], queue[queue.length - 1]] = [queue[queue.length - 1], queue[0]];
+        }
+      }
+      last = queue.pop();
+      return list[last];
+    };
+  }
+  const nextPet = makeBag(PET_MESSAGES);
+  const nextPetal = makeBag(PETAL_MESSAGES);
+  const nextFact = makeBag(FACTS);
+  const nextPop = makeBag(POP_MESSAGES);
+  const nextHug = makeBag(HUG_MESSAGES);
+
+  function say(text) {
+    bubbleText.textContent = text;
+    bubble.classList.toggle('long', text.length > 150);
+    bubble.classList.remove('say');
+    void bubble.offsetWidth;
+    bubble.classList.add('say');
+  }
+
+  /* --- Sonidos sintetizados (sin archivos de audio) --- */
+  const SOUND_KEY = 'cobaya-andrea-sonido';
+  let soundOn = true, audioCtx = null, lastChirp = 0, lastPurr = 0;
+  try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) { /* por defecto activado */ }
+
+  function ctx() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  document.addEventListener('pointerdown', () => { ctx(); }, true);
+
+  // Gorjeo ascendente doble, como un "wheek" suave
+  function chirp(vol = 0.11) {
+    const c = ctx(); if (!c) return;
+    const now = performance.now();
+    if (now - lastChirp < 250) return;
+    lastChirp = now;
+    const t = c.currentTime;
+    [[0, 520, 980], [0.13, 660, 1260]].forEach(([d, f0, f1]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f0, t + d);
+      o.frequency.exponentialRampToValueAtTime(f1, t + d + 0.11);
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(vol, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.15);
+      o.connect(g); g.connect(c.destination);
+      o.start(t + d); o.stop(t + d + 0.17);
+    });
+  }
+
+  // Ronroneo grave: tono bajo modulado a ~24 Hz
+  function purr(dur = 0.7, vol = 0.07, force = false) {
+    const c = ctx(); if (!c) return;
+    const now = performance.now();
+    if (!force && now - lastPurr < dur * 600) return;
+    lastPurr = now;
+    const t = c.currentTime;
+    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 110;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol * 0.5, t + 0.12);
+    g.gain.setValueAtTime(vol * 0.5, t + dur - 0.2);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    const lfo = c.createOscillator(); lfo.frequency.value = 24;
+    const lg = c.createGain(); lg.gain.value = vol * 0.5;
+    lfo.connect(lg); lg.connect(g.gain);
+    o.connect(lp); lp.connect(g); g.connect(c.destination);
+    o.start(t); lfo.start(t);
+    o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  }
+
+  const btnSound = $('#btnSound');
+  function renderSound() {
+    btnSound.classList.toggle('off', !soundOn);
+    btnSound.setAttribute('aria-pressed', String(soundOn));
+    btnSound.setAttribute('aria-label', soundOn ? 'Sonido activado' : 'Sonido silenciado');
+  }
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch (e) { /* solo en memoria */ }
+    renderSound();
+    if (soundOn) chirp(0.08);
+  });
+  renderSound();
+
+  /* --- Más sonidos: papel, página, sorbo, caja, campanita y voces de la cobaya --- */
+  let noiseBuf = null;
+  function noiseBuffer(c) {
+    if (!noiseBuf) {
+      noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return noiseBuf;
+  }
+  function noiseBurst(c, t, dur, o) {
+    const { type = 'bandpass', f0 = 3000, f1 = f0, q = 1, vol = 0.05 } = o || {};
+    const s = c.createBufferSource(); s.buffer = noiseBuffer(c); s.loop = true;
+    const f = c.createBiquadFilter(); f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur / 3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(c.destination);
+    s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  }
+  function tone(c, t, f0, f1, dur, vol, type) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur / 3));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // Papel que se despliega (carta) o se pliega
+  function paper(open = true) {
+    const c = ctx(); if (!c) return;
+    const t = c.currentTime, n = open ? 7 : 4;
+    for (let i = 0; i < n; i++) {
+      noiseBurst(c, t + i * (open ? 0.07 : 0.05) + Math.random() * 0.03, 0.04 + Math.random() * 0.05,
+        { f0: 2600 + Math.random() * 2500, q: 0.8, vol: 0.05 + Math.random() * 0.03 });
+    }
+    noiseBurst(c, t, open ? 0.5 : 0.3, { type: 'highpass', f0: 1500, f1: 5000, vol: 0.025 });
+  }
+  // Pasar una página
+  function pageTurn() {
+    const c = ctx(); if (!c) return;
+    const t = c.currentTime;
+    // roce al levantar la hoja, barrido del papel, aleteo y toque al caer
+    noiseBurst(c, t, 0.1, { f0: 500, f1: 700, q: 1, vol: 0.03 });
+    noiseBurst(c, t + 0.03, 0.24, { f0: 1200, f1: 3200, q: 0.9, vol: 0.08 });
+    noiseBurst(c, t + 0.1, 0.18, { type: 'highpass', f0: 2500, f1: 6000, vol: 0.05 });
+    noiseBurst(c, t + 0.24, 0.09, { type: 'lowpass', f0: 900, f1: 300, vol: 0.06 });
+  }
+  // Sorbo de zumo con burbujitas al final
+  function slurp() {
+    const c = ctx(); if (!c) return;
+    const t = c.currentTime;
+    noiseBurst(c, t, 0.55, { f0: 2200, f1: 900, q: 6, vol: 0.07 });
+    for (let i = 0; i < 5; i++) tone(c, t + 0.5 + i * 0.07, 350 + Math.random() * 250, 180, 0.06, 0.05);
+  }
+  // Caja que se abre (crujido + toquecito) o se cierra (crujido + golpe suave)
+  function boxSound(open) {
+    const c = ctx(); if (!c) return;
+    const t = c.currentTime;
+    const o = c.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(open ? 170 : 260, t);
+    o.frequency.linearRampToValueAtTime(open ? 260 : 150, t + 0.28);
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 4;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.035, t + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(bp); bp.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + 0.32);
+    const th = open ? 0 : 0.27, tv = open ? 0.07 : 0.12;
+    noiseBurst(c, t + th, 0.12, { type: 'lowpass', f0: 400, f1: 120, vol: tv });
+    tone(c, t + th, 130, 60, 0.12, tv);
+  }
+  // Campanita al poner nombre
+  function nameChime() {
+    const c = ctx(); if (!c) return;
+    const t = c.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      tone(c, t + i * 0.11, f, f, 0.55, 0.09, 'sine');
+      tone(c, t + i * 0.11, f * 2, f * 2, 0.35, 0.025, 'triangle');
+    });
+  }
+  // Voces de la cobaya
+  function wheek(vol = 0.1) {
+    const c = ctx(); if (!c) return;
+    const now = performance.now(); if (now - lastChirp < 250) return; lastChirp = now;
+    const t = c.currentTime;
+    tone(c, t, 700, 1500, 0.12, vol);
+    tone(c, t + 0.14, 1500, 900, 0.16, vol * 0.8);
+  }
+  function trill(vol = 0.09) {
+    const c = ctx(); if (!c) return;
+    const now = performance.now(); if (now - lastChirp < 250) return; lastChirp = now;
+    const t = c.currentTime;
+    for (let i = 0; i < 5; i++) tone(c, t + i * 0.055, i % 2 ? 1180 : 880, i % 2 ? 1180 : 880, 0.05, vol);
+  }
+  function coo(vol = 0.09) {
+    const c = ctx(); if (!c) return;
+    const now = performance.now(); if (now - lastChirp < 250) return; lastChirp = now;
+    const t = c.currentTime;
+    tone(c, t, 380, 560, 0.18, vol, 'triangle');
+    tone(c, t + 0.18, 560, 420, 0.22, vol * 0.9, 'triangle');
+  }
+  const VOICES = { chirp, wheek, trill, coo };
+  function squeak(pool, vol) {
+    VOICES[pool[Math.floor(Math.random() * pool.length)]](vol);
+  }
+
+  // Arpegio de guitarra para el disco: tres melodías originales que se alternan
+  // Cada evento: [segundo, [notas en semitonos sobre La3], volumen]. Varias notas juntas = rasgueo suave.
+  // Armonía de balada pop con aire flamenco (cadencia andaluza: Am, G, F, E).
+  const GUITAR_RIFFS = [
+    [[0, [0, 7, 12, 15], 0.055], [0.5, [15], 0.07], [0.75, [12], 0.07],
+     [1.1, [-2, 5, 10, 14], 0.055], [1.6, [14], 0.07], [1.85, [10], 0.07],
+     [2.2, [-5, 2, 7, 11], 0.07]],
+    [[0, [0, 7, 12, 15], 0.055], [0.45, [12], 0.07], [0.7, [15], 0.07], [0.95, [19], 0.065],
+     [1.3, [-4, 3, 8, 12], 0.055], [1.8, [12], 0.07], [2.05, [8], 0.07],
+     [2.4, [-5, 2, 7, 11], 0.065], [2.9, [14], 0.07]],
+    [[0, [-7, 0, 5, 8], 0.055], [0.5, [8], 0.07], [0.75, [5], 0.07],
+     [1.1, [-5, 2, 7, 11], 0.055], [1.6, [11], 0.07], [1.85, [7], 0.07],
+     [2.2, [-12, 0, 7, 12, 15], 0.07], [2.9, [19], 0.07]]
+  ];
+  let lastGuitar = 0, lastRiff = -1;
+  function pluck(c, dest, t, f, vol) {
+    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.6);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    const g2 = c.createGain(); g2.gain.value = 0.3;
+    o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(dest);
+    o.start(t); o2.start(t); o.stop(t + 0.95); o2.stop(t + 0.95);
+  }
+  function guitar() {
+    const c = ctx(); if (!c) return;
+    const now = performance.now();
+    if (now - lastGuitar < 3600) return;
+    lastGuitar = now;
+    let r; do { r = Math.floor(Math.random() * GUITAR_RIFFS.length); } while (r === lastRiff);
+    lastRiff = r;
+    const m = c.createGain(); m.gain.value = 1; m.connect(c.destination);
+    const d = c.createDelay(); d.delayTime.value = 0.3;
+    const fb = c.createGain(); fb.gain.value = 0.3;
+    const wet = c.createGain(); wet.gain.value = 0.35;
+    m.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(c.destination);
+    const t = c.currentTime;
+    GUITAR_RIFFS[r].forEach(([dt, notes, v]) => {
+      notes.forEach((n, j) => pluck(c, m, t + dt + j * 0.035, 220 * Math.pow(2, n / 12), v));
+    });
+  }
+
+  function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* sin vibración */ } }
+
+  /* --- Estado de ánimo de la cobaya --- */
+  let happyTimer;
+  function happy(ms = 2000) {
+    pig.classList.add('happy');
+    clearTimeout(happyTimer);
+    happyTimer = setTimeout(() => pig.classList.remove('happy'), ms);
+  }
+  function calm() { clearTimeout(happyTimer); pig.classList.remove('happy'); }
+  function hop() {
+    hopper.classList.remove('hop', 'pop', 'hug');
+    void hopper.getBoundingClientRect();
+    hopper.classList.add('hop');
+    squeak(['chirp', 'trill', 'coo'], 0.08);
+  }
+
+  /* --- Corazones y pétalos --- */
+  const HEART = '<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C4 14 2 9 2 6.5 2 3.5 4.5 2 7 2c2 0 4 1 5 3 1-2 3-3 5-3 2.5 0 5 1.5 5 4.5C22 9 20 14 12 20Z" fill="#f48fa1" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/></svg>';
+  const PETAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C20 6 21 16 12 22 3 16 4 6 12 2Z" fill="#e8606a" stroke="#1e1e1e" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+  function spawnHeart() {
+    if (fx.children.length > 16) return;
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.innerHTML = HEART;
+    h.style.width = (16 + Math.random() * 12) + 'px';
+    h.style.left = (24 + Math.random() * 50) + '%';
+    h.style.top = (6 + Math.random() * 26) + '%';
+    h.style.setProperty('--dx', (Math.random() * 36 - 18) + 'px');
+    h.addEventListener('animationend', () => h.remove());
+    fx.appendChild(h);
+  }
+
+  function dropPetal() {
+    if (fx.children.length > 16) return;
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.innerHTML = PETAL;
+    p.style.setProperty('--sway', (Math.random() * 30 - 6) + 'px');
+    p.addEventListener('animationend', () => p.remove());
+    fx.appendChild(p);
+    say(nextPetal());
+  }
+
+  const FLOWER = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff" stroke="#1e1e1e" stroke-width="1.8"><circle cx="12" cy="5" r="4.2"/><circle cx="19" cy="10.5" r="4.2"/><circle cx="16.5" cy="19" r="4.2"/><circle cx="7.5" cy="19" r="4.2"/><circle cx="5" cy="10.5" r="4.2"/></g><circle cx="12" cy="13" r="3.6" fill="#fbe38a" stroke="#1e1e1e" stroke-width="1.8"/></svg>';
+  function spawnFlower() {
+    if (fx.children.length > 20) return;
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.innerHTML = FLOWER;
+    h.style.width = (16 + Math.random() * 8) + 'px';
+    h.style.left = (20 + Math.random() * 60) + '%';
+    h.style.top = (4 + Math.random() * 24) + '%';
+    h.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
+    h.addEventListener('animationend', () => h.remove());
+    fx.appendChild(h);
+  }
+
+  /* --- Popcorning en la pradera --- */
+  let lastPop = 0;
+  function popcorn() {
+    const now = Date.now();
+    if (now - lastPop < 500) return;
+    lastPop = now;
+    hopper.classList.remove('pop', 'hop', 'hug');
+    void hopper.getBoundingClientRect();
+    hopper.classList.add('pop');
+    squeak(['chirp', 'wheek', 'trill'], 0.13);
+    happy(1500);
+    spawnHeart(); spawnFlower();
+    setTimeout(() => { spawnHeart(); spawnFlower(); }, 220);
+    say(nextPop());
+  }
+
+  /* --- Achuchón largo --- */
+  function hug() {
+    hopper.classList.remove('pop', 'hop', 'hug');
+    void hopper.getBoundingClientRect();
+    hopper.classList.add('hug');
+    happy(2800);
+    vibrate(30);
+    purr(1.6, 0.09, true);
+    for (let i = 0; i < 9; i++) setTimeout(spawnHeart, i * 130);
+    say(nextHug());
+  }
+
+  /* --- Acariciar --- */
+  let lastHeart = 0, lastMsg = 0;
+  function pet(force) {
+    const now = Date.now();
+    happy();
+    purr();
+    if (now - lastHeart > 160) {
+      spawnHeart();
+      if (Math.random() < 0.6) spawnHeart();
+      lastHeart = now;
+    }
+    if (force || now - lastMsg > 2600) {
+      say(nextPet());
+      lastMsg = now;
+      if (Math.random() < 0.45) squeak(['coo', 'wheek'], 0.07);
+    }
+  }
+
+  /* --- Modo ánimo extra --- */
+  let mood = false, moodStage = 0;
+
+  function startMood() {
+    if (roseOn) putRoseBack();
+    mood = true;
+    moodStage = 0;
+    vibrate([60, 40, 60]);
+    btnMood.textContent = 'Gracias, por hoy está bien :)';
+    btnMood.setAttribute('aria-pressed', 'true');
+    say('Toma, seguro que esto te ayuda. De parte de ' + CONFIG.sender + ' :)');
+    happy(2400);
+    hop();
+    moodObjs.forEach((o, i) => {
+      o.style.setProperty('--d', (i * 0.13) + 's');
+      o.hidden = false;
+    });
+  }
+
+  function endMood() {
+    mood = false;
+    moodStage = 0;
+    moodObjs.forEach((o) => { o.hidden = true; o.classList.remove('open'); o.setAttribute('aria-expanded', 'false'); });
+    envelopeEl.hidden = true;
+    closeLetter();
+    btnMood.textContent = 'Hoy necesito un ánimo extra';
+    btnMood.setAttribute('aria-pressed', 'false');
+    calm();
+    say('Aquí estaré cuando me necesites :)');
+  }
+
+  function tap() {
+    hop();
+    if (mood && moodStage === 0) {
+      moodStage = 1;
+      happy(1800);
+      say('Tengo una cosa más para ti. ¿Quieres verla?');
+    } else if (mood && moodStage === 1) {
+      moodStage = 2;
+      envelopeEl.style.setProperty('--d', '0s');
+      envelopeEl.hidden = false;
+      happy(1800);
+      say('¡Mira! Es un sobre. Ábrelo cuando quieras :)');
+    } else {
+      pet(true);
+    }
+  }
+
+  /* --- Gestos sobre la cobaya: toque o deslizar --- */
+  let drag = null, holdTimer = 0;
+  pig.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, dist: 0, acc: 0, held: false };
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (drag && drag.dist <= 10) { drag.held = true; hug(); }
+    }, 700);
+    try { pig.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+  });
+  pig.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const d = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+    drag.x = e.clientX; drag.y = e.clientY;
+    drag.dist += d; drag.acc += d;
+    if (drag.dist > 10) clearTimeout(holdTimer);
+    if (drag.held) return;
+    if (drag.dist > 10 && drag.acc > 24) { drag.acc = 0; pet(false); }
+  });
+  pig.addEventListener('pointerup', () => {
+    if (!drag) return;
+    clearTimeout(holdTimer);
+    const wasTap = drag.dist <= 10 && !drag.held;
+    drag = null;
+    if (wasTap) tap();
+  });
+  pig.addEventListener('pointercancel', () => { clearTimeout(holdTimer); drag = null; });
+  pig.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  /* --- Toque en la pradera o el cielo --- */
+  $('#app').addEventListener('click', (e) => {
+    if (e.target.closest('.pigzone, .actions, .bubble, .name-block, .letter-layer')) return;
+    popcorn();
+  });
+  pig.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); }
+  });
+
+  /* --- Rosa --- */
+  let roseOn = false;
+  function putRoseBack() {
+    roseOn = false;
+    rose.classList.remove('on');
+    btnRose.textContent = 'Darle una rosa';
+    btnRose.setAttribute('aria-pressed', 'false');
+  }
+  function toggleRose() {
+    if (!roseOn && mood) endMood();
+    roseOn = !roseOn;
+    rose.classList.toggle('on', roseOn);
+    btnRose.textContent = roseOn ? 'Devolver la rosa a su sitio' : 'Darle una rosa';
+    btnRose.setAttribute('aria-pressed', String(roseOn));
+    if (roseOn) {
+      happy(1600);
+      hop();
+      say('Una rosa para ti, Andrea. Tócala con cuidado :)');
+    } else {
+      calm();
+      say('Gracias por la rosa :)');
+    }
+  }
+  rose.addEventListener('pointerdown', (e) => e.stopPropagation());
+  rose.addEventListener('click', (e) => { e.stopPropagation(); dropPetal(); });
+  rose.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); dropPetal(); }
+  });
+
+  /* --- Botones --- */
+  btnRose.addEventListener('click', toggleRose);
+  btnFact.addEventListener('click', () => { hop(); say(nextFact()); });
+  btnMood.addEventListener('click', () => { mood ? endMood() : startMood(); });
+
+  /* --- Objetos: pequeña reacción al tocarlos --- */
+  document.querySelectorAll('.obj[data-obj]').forEach((o) => {
+    o.addEventListener('click', () => {
+      const kind = o.dataset.obj;
+      if (kind === 'envelope') { openLetter(); return; }
+      if (kind === 'manolito') {
+        const isOpen = o.classList.toggle('open');
+        o.setAttribute('aria-expanded', String(isOpen));
+        happy(1500);
+        boxSound(isOpen);
+        say(isOpen ? OBJECT_LINES.manolito : OBJECT_LINES.manolitoCerrado);
+        return;
+      }
+      o.classList.remove('react');
+      void o.offsetWidth;
+      o.classList.add('react');
+      setTimeout(() => o.classList.remove('react'), 1300);
+      happy(1500);
+      say(OBJECT_LINES[kind]);
+      if (kind === 'juice') slurp();
+      else if (kind === 'book') pageTurn();
+      else if (kind === 'disc') guitar();
+    });
+  });
+
+  /* --- Nombre de la cobaya --- */
+  function readName() {
+    try { return (localStorage.getItem(CONFIG.storageKey) || '').slice(0, 18); } catch (e) { return ''; }
+  }
+  function saveName(v) {
+    try { localStorage.setItem(CONFIG.storageKey, v); } catch (e) { /* solo en memoria */ }
+  }
+  let name = readName();
+
+  function renderName(editing) {
+    nameBlock.replaceChildren();
+    if (name) {
+      const p = document.createElement('p');
+      p.className = 'name-line';
+      const s = document.createElement('strong');
+      s.textContent = name;
+      p.append('Mi nombre es: ', s);
+      nameBlock.append(p);
+    } else if (editing) {
+      const f = document.createElement('form');
+      f.className = 'name-form';
+      f.autocomplete = 'off';
+      const i = document.createElement('input');
+      i.id = 'nameInput'; i.type = 'text'; i.maxLength = 18;
+      i.placeholder = 'Escribe mi nombre';
+      i.setAttribute('aria-label', 'Nombre de la cobaya');
+      const b = document.createElement('button');
+      b.type = 'submit'; b.textContent = 'Guardar';
+      f.append(i, b);
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = i.value.replace(/\s+/g, ' ').trim();
+        if (!v) { i.focus(); return; }
+        name = v;
+        saveName(v);
+        renderName(false);
+        say('¡Me encanta! Mucho gusto, soy ' + v + ' :)');
+        nameChime();
+        happy(2400); hop(); spawnHeart();
+      });
+      nameBlock.append(f);
+      i.focus();
+    } else {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'name-box';
+      b.textContent = '¡Adelante! Ponme el nombre que más te guste';
+      b.addEventListener('click', () => renderName(true));
+      nameBlock.append(b);
+    }
+  }
+
+  /* --- Carta --- */
+  let lastFocus = null;
+  function buildLetter() {
+    letterBody.replaceChildren();
+    const g = document.createElement('p');
+    g.className = 'l-greet';
+    g.textContent = LETTER.greeting;
+    letterBody.append(g);
+    LETTER.paragraphs.forEach((t) => {
+      const p = document.createElement('p');
+      if (t.includes('{nombre}')) {
+        if (name) {
+          const [a, ...rest] = t.split('{nombre}');
+          const s = document.createElement('strong');
+          s.textContent = name;
+          p.append(a, s, rest.join(''));
+        } else {
+          p.textContent = t.replace(' {nombre}', '');
+        }
+      } else {
+        p.textContent = t;
+      }
+      letterBody.append(p);
+    });
+    const sig = document.createElement('p');
+    sig.className = 'l-sign';
+    sig.textContent = LETTER.signature;
+    letterBody.append(sig);
+    letterBody.scrollTop = 0;
+  }
+  function onLetterKey(e) { if (e.key === 'Escape') closeLetter(); }
+  function openLetter() {
+    lastFocus = document.activeElement;
+    buildLetter();
+    paper(true);
+    letterLayer.hidden = false;
+    letterClose.focus();
+    document.addEventListener('keydown', onLetterKey);
+  }
+  function closeLetter() {
+    if (letterLayer.hidden) return;
+    paper(false);
+    letterLayer.hidden = true;
+    document.removeEventListener('keydown', onLetterKey);
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus) && !lastFocus.hidden) lastFocus.focus();
+  }
+  letterClose.addEventListener('click', closeLetter);
+  letterLayer.addEventListener('click', (e) => { if (e.target === letterLayer) closeLetter(); });
+
+  /* --- Inicio --- */
+  renderName(false);
+  say(WELCOMES[Math.floor(Math.random() * WELCOMES.length)]);
+})();
+</script>
+
+</body></html>
